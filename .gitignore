@@ -1,0 +1,6 @@
+node_modules
+.DS_Store
+tests-e2e/seed-backup.json
+tests-e2e/__pycache__
+*.log
+dist
