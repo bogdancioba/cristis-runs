@@ -1,6 +1,7 @@
 import { Check, ChevronRight, Download, FileSpreadsheet, History, Moon, Share2, ShieldCheck, Smartphone, Sun, SunMoon, Trash, Undo2, Upload } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { canShareFiles, runCsvExport, runJsonBackup } from '../backupActions';
+import { NATIVE_SAVE_FOLDER, canShareFiles, runCsvExport, runJsonBackup } from '../backupActions';
+import { isNative } from '../native';
 import { BoardCell, Button, Chips, ConfirmSheet, Empty, Field, NumberField, Page, SectionTitle, Sheet, Stat, StatBoard, TextInput, Toggle, cx } from '../components/ui';
 import { KindTag } from '../components/workout';
 import { parseBackup, type BackupFile } from '../lib/backup';
@@ -50,10 +51,10 @@ export function SettingsScreen() {
     setBusy(true);
     try {
       const res = await runJsonBackup(method, includePhotos);
-      if (res === 'shared' || res === 'downloaded') {
+      if (res === 'shared' || res === 'downloaded' || res === 'saved') {
         const fresh = await getSettings();
         await updateSettings(() => fresh);
-        toast({ text: res === 'shared' ? 'Backup trimis.' : 'Backup salvat în folderul Descărcări.' });
+        toast({ text: res === 'shared' ? 'Backup trimis.' : res === 'saved' ? `Backup salvat în ${NATIVE_SAVE_FOLDER}.` : 'Backup salvat în folderul Descărcări.' });
       } else if (res === 'failed') toast({ text: 'Backup-ul nu a putut fi creat.', tone: 'error' });
     } finally {
       setBusy(false);
@@ -61,8 +62,9 @@ export function SettingsScreen() {
   };
 
   const csv = async (which: 'workouts' | 'segments') => {
-    const res = await runCsvExport(which, share ? 'share' : 'download');
+    const res = await runCsvExport(which, isNative ? 'download' : share ? 'share' : 'download');
     if (res === 'failed') toast({ text: 'Exportul nu a reușit.', tone: 'error' });
+    else if (res === 'saved') toast({ text: `Fișier CSV salvat în ${NATIVE_SAVE_FOLDER}.` });
     else if (res !== 'cancelled') toast({ text: 'Fișier CSV creat.' });
   };
 
@@ -250,8 +252,10 @@ export function SettingsScreen() {
             </BoardCell>
           </StatBoard>
           <p className="mt-3 flex items-start gap-2 text-[0.92rem] text-ink-2">
-            {persisted ? <Check size={18} className="mt-0.5 shrink-0 text-good" aria-hidden /> : <ShieldCheck size={18} className="mt-0.5 shrink-0 text-ink-3" aria-hidden />}
-            {persisted
+            {persisted || isNative ? <Check size={18} className="mt-0.5 shrink-0 text-good" aria-hidden /> : <ShieldCheck size={18} className="mt-0.5 shrink-0 text-ink-3" aria-hidden />}
+            {isNative
+              ? 'Datele sunt salvate în aplicație, pe acest telefon. Se pierd doar dacă dezinstalezi aplicația sau îi ștergi datele, de aceea fă backup.'
+              : persisted
               ? 'Stocare permanentă activă: telefonul nu șterge automat datele aplicației.'
               : 'Telefonul poate șterge datele aplicațiilor când rămâne fără spațiu. Instalează aplicația pe ecranul de pornire și fă backup-uri regulate.'}
           </p>
@@ -260,7 +264,7 @@ export function SettingsScreen() {
 
       {/* ---------------- Install ---------------- */}
       <SectionTitle>Aplicația pe telefon</SectionTitle>
-      {installed ? (
+      {installed || isNative ? (
         <p className="flex items-center gap-2 text-[1rem] text-ink-2">
           <Check size={20} className="text-good" aria-hidden /> Aplicația este instalată și funcționează fără internet.
         </p>
@@ -278,7 +282,7 @@ export function SettingsScreen() {
       )}
 
       <p className="mt-12 text-center text-[0.85rem] text-ink-3">
-        Cristis Runs {__APP_VERSION__}. Datele rămân pe acest telefon: fără cont, fără abonament.
+        Cristis Runs {__APP_VERSION__}{isNative ? ' (aplicație Android)' : ''}. Datele rămân pe acest telefon: fără cont, fără abonament.
       </p>
 
       {/* ---------------- Sheets ---------------- */}

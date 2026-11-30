@@ -1,7 +1,11 @@
 {
   "compilerOptions": {
     "target": "ES2022",
-    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "lib": [
+      "ES2023",
+      "DOM",
+      "DOM.Iterable"
+    ],
     "module": "ESNext",
     "moduleResolution": "bundler",
     "jsx": "react-jsx",
@@ -14,7 +18,16 @@
     "noFallthroughCasesInSwitch": true,
     "allowImportingTsExtensions": false,
     "resolveJsonModule": true,
-    "types": ["vite/client", "vite-plugin-pwa/react", "node"]
+    "types": [
+      "vite/client",
+      "vite-plugin-pwa/react",
+      "node"
+    ]
   },
-  "include": ["src", "vite.config.ts", "vitest.config.ts"]
+  "include": [
+    "src",
+    "vite.config.ts",
+    "vitest.config.ts",
+    "capacitor.config.ts"
+  ]
 }

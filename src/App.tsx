@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import { Button, Sheet, Toasts, cx } from './components/ui';
 import { formatDateLong, formatKm, plural } from './lib/format';
+import { getMeta } from './lib/db';
+import { BUILTIN_HISTORY_KEY, isNative } from './native';
 import { SEED_PARAM, importSeed, type SeedResult } from './seed';
 import { isDataEntryRoute } from './lib/reminder';
 import { match, navigate, useRoute } from './router';
@@ -76,7 +78,16 @@ function UpdateBanner({ hidden }: { hidden: boolean }) {
 /** Imports the runner's history the first time the personal link is opened. */
 function SeedLoader({ query }: { query: URLSearchParams }) {
   const { reload } = useApp();
-  const key = query.get(SEED_PARAM);
+  const linkKey = query.get(SEED_PARAM);
+  // Android app: the history ships inside the app and is imported once, on first launch.
+  const [builtinKey, setBuiltinKey] = useState<string | null>(null);
+  useEffect(() => {
+    if (!isNative || !BUILTIN_HISTORY_KEY) return;
+    void getMeta('seedImported').then((done) => {
+      if (!done) setBuiltinKey(BUILTIN_HISTORY_KEY!);
+    });
+  }, []);
+  const key = linkKey ?? builtinKey;
   const [state, setState] = useState<'idle' | 'loading' | 'done' | 'error'>('idle');
   const [result, setResult] = useState<SeedResult | null>(null);
   const [error, setError] = useState('');
@@ -91,13 +102,13 @@ function SeedLoader({ query }: { query: URLSearchParams }) {
         setResult(r);
         setState(r.skipped ? 'idle' : 'done');
         // Keep the key out of the address bar and the browser history.
-        navigate('/', { replace: true });
+        if (linkKey) navigate('/', { replace: true });
       })
       .catch((e: unknown) => {
         setError(e instanceof Error ? e.message : 'Istoricul nu a putut fi încărcat.');
         setState('error');
       });
-  }, [key, reload]);
+  }, [key, linkKey, reload]);
 
   if (state === 'loading') {
     return (
@@ -164,7 +175,7 @@ export function App() {
 
   return (
     <>
-      <UpdateBanner hidden={entry} />
+      {isNative ? null : <UpdateBanner hidden={entry} />}
       <SeedLoader query={query} />
       <main>
         <Screen path={path} query={query} />

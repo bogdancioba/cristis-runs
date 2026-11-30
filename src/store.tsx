@@ -5,6 +5,7 @@ import { computeRecords, type AllRecords } from './lib/records';
 import { moveToTrash, restoreFromTrash, saveWorkout } from './lib/repo';
 import { activeWorkouts } from './lib/stats';
 import { DEFAULT_SETTINGS, type Settings, type Workout } from './lib/types';
+import { setNativeBarsDark } from './native';
 
 export interface Toast {
   id: number;
@@ -48,6 +49,7 @@ export function useApp(): AppData {
 function applyTheme(theme: Settings['theme']) {
   const dark = theme === 'dark' || (theme === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  setNativeBarsDark(dark);
   const meta = document.querySelectorAll('meta[name="theme-color"]');
   meta.forEach((m) => m.setAttribute('content', dark ? '#0f1d19' : '#edf2ee'));
   try {

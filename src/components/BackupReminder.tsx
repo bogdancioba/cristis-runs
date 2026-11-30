@@ -1,6 +1,6 @@
 import { ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
-import { canShareFiles, runJsonBackup } from '../backupActions';
+import { NATIVE_SAVE_FOLDER, canShareFiles, runJsonBackup } from '../backupActions';
 import { getSettings } from '../lib/db';
 import { isBackupDue, markBackupDone, setReminderEnabled, snoozeReminder, SNOOZE_DAYS } from '../lib/reminder';
 import { compareChrono } from '../lib/workout';
@@ -21,11 +21,18 @@ export function BackupReminder() {
     setBusy(true);
     try {
       const res = await runJsonBackup(method, true);
-      if (res === 'shared' || res === 'downloaded') {
+      if (res === 'shared' || res === 'downloaded' || res === 'saved') {
         // runJsonBackup stored the new backup time in the database — pull it into the app state.
         const fresh = await getSettings();
         await updateSettings(() => fresh);
-        toast({ text: res === 'shared' ? 'Backup trimis. Datele tale sunt în siguranță.' : 'Backup salvat în Descărcări.' });
+        toast({
+          text:
+            res === 'shared'
+              ? 'Backup trimis. Datele tale sunt în siguranță.'
+              : res === 'saved'
+                ? `Backup salvat în ${NATIVE_SAVE_FOLDER}.`
+                : 'Backup salvat în Descărcări.',
+        });
       } else if (res === 'failed') toast({ text: 'Backup-ul nu a putut fi creat. Încearcă din Setări.', tone: 'error' });
     } finally {
       setBusy(false);

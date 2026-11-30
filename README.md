@@ -71,6 +71,17 @@ Change the code, then rebuild and redeploy (or just push, with Option A). Next t
 - On a new phone: install the app → **"Am un backup — restaurează datele"** → pick the `.json` file → *Adaugă la datele existente*.
 - Clearing Chrome's site data for the app's address, or uninstalling Chrome data, deletes the runs. That's what the backups are for.
 
+## Android app (.apk)
+
+The same code also builds as a native Android app with Capacitor 8 (`android/`, app id `ro.clsindustries.cristisruns`).
+In the app, backups go through Android's share sheet or are saved to *Documents › CristisRuns*, there's no service
+worker, and the bundled history is imported automatically on first launch.
+
+The release APK is built in a **private** repo (`bogdancioba/cristis-runs-android`). It holds the signing key and the
+history key, checks out this repo, and runs `VITE_HISTORY_KEY=… npm run build && npx cap sync android && ./gradlew assembleRelease`.
+To build locally with Android Studio: `npm run android:sync` and open `android/`. To sign, add `android/keystore.properties`
+(storeFile, storePassword, keyAlias, keyPassword); it's ignored by git.
+
 ## His running history (2017 → today)
 
 The history from the Samsung Notes files (1,457 runs, 15,938 km, July 2017 – November 2026) ships with the site as
